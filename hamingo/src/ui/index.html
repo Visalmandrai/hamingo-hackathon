@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hamingo — Agent Rails Control Plane</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo-mark">H//</div>
+        <div>
+          <div class="brand-title">HAMINGO <span class="tag-pill">AGENT RAILS</span></div>
+          <div class="brand-sub">Software built for agents: interfaces, Ed25519 identity, policy, 402 escrow, memory &amp; sandboxes</div>
+        </div>
+      </div>
+
+      <div class="top-telemetry">
+        <div class="stat-chip">
+          <span class="chip-label">Principal Wallet</span>
+          <strong id="hdr-wallet">$0.00</strong>
+          <span class="chip-sub" id="hdr-held">Held: $0.00</span>
+        </div>
+        <div class="stat-chip clickable" id="btn-verify-audit-top" title="Click to recompute SHA-256 hash chain">
+          <span class="chip-label">Audit Hash Chain</span>
+          <strong id="hdr-audit" class="text-ok">VERIFYING...</strong>
+          <span class="chip-sub" id="hdr-audit-sub">0 blocks</span>
+        </div>
+        <div class="stat-chip">
+          <span class="chip-label">Approvals Inbox</span>
+          <strong id="hdr-approvals">0</strong>
+          <span class="chip-sub">Pending human sign-off</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="action-bar">
+      <div class="action-buttons">
+        <button class="btn btn-primary" id="btn-run-mission">▶ Run Autonomous Agent Mission</button>
+        <button class="btn btn-secondary" id="btn-run-sandbox-mission">🧪 Dry-Run Mission in Sandbox</button>
+        <button class="btn btn-accent" id="btn-run-suite">⚡ Run 8-Scenario Security &amp; Chaos Suite</button>
+        <button class="btn btn-ghost" id="btn-topup-quick">+ Top Up $50.00</button>
+      </div>
+      <div class="toast-area" id="status-banner">Ready • Ed25519 + SQLite WAL + node:vm Sandbox Active</div>
+    </div>
+
+    <nav class="tabs" id="nav-tabs">
+      <button class="tab active" data-tab="overview">1. Mission Control</button>
+      <button class="tab" data-tab="interfaces">2. Human Web vs Agent API</button>
+      <button class="tab" data-tab="identity">3. Identity, Mandates &amp; Approvals</button>
+      <button class="tab" data-tab="payments">4. Payments, Escrow &amp; Audit</button>
+      <button class="tab" data-tab="memory">5. Scoped Memory &amp; Secrets</button>
+      <button class="tab" data-tab="sandboxes">6. Sandboxes, Chaos &amp; Tests</button>
+    </nav>
+
+    <main class="content">
+      <!-- TAB 1: OVERVIEW -->
+      <section class="panel active" id="tab-overview">
+        <div class="grid-7" id="pillar-cards"></div>
+
+        <div class="split-2">
+          <div class="card">
+            <div class="card-head">
+              <h3>Interactive Agent Capability Probe</h3>
+              <span class="muted">Real Ed25519-signed request from ProcureBot</span>
+            </div>
+            <div class="form-grid">
+              <label>
+                Acting Agent
+                <select id="probe-agent"></select>
+              </label>
+              <label>
+                Capability
+                <select id="probe-capability">
+                  <option value="order.create">order.create (Checkout + Escrow)</option>
+                  <option value="catalog.search">catalog.search (Read Catalog)</option>
+                  <option value="order.quote">order.quote (Price Invoice)</option>
+                  <option value="compute.provision">compute.provision (Sandbox GPU)</option>
+                  <option value="commitment.sign">commitment.sign (Delegated Sign)</option>
+                  <option value="account.purge_archive">account.purge_archive (Always Escalates)</option>
+                </select>
+              </label>
+              <label>
+                Target SKU / Preset
+                <select id="probe-preset">
+                  <option value="handbook">SKU-HANDBOOK ($18.00 — Autonomous)</option>
+                  <option value="gpu-pack">SKU-GPU-PACK ($36.00 — Triggers Escalation &gt; $30)</option>
+                  <option value="cluster">SKU-CLUSTER-XL ($520.00 — Blocked by $60 Cap)</option>
+                  <option value="rogue">SKU-ROGUE-GADGET ($12.00 — Blocked Untrusted Merchant)</option>
+                  <option value="fail-refund">SKU-HANDBOOK w/ Failure (Tests Escrow Auto-Refund)</option>
+                </select>
+              </label>
+              <label>
+                Execution Target
+                <select id="probe-sandbox">
+                  <option value="">Production State</option>
+                </select>
+              </label>
+            </div>
+            <div class="row-actions">
+              <button class="btn btn-primary" id="btn-send-probe">Sign &amp; Invoke Capability</button>
+              <input type="text" id="probe-approval-id" placeholder="Optional X-Approval-Id (for resuming 202)" />
+            </div>
+            <pre class="code-box" id="probe-output">// Click "Sign &amp; Invoke Capability" to test live delegation, 402 escrow, escalation, or policy guardrails...</pre>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>Autonomous Mission Execution Trace</h3>
+              <span class="muted" id="mission-meta">Click "Run Autonomous Agent Mission" above</span>
+            </div>
+            <div id="mission-trace" class="trace-list">
+              <div class="empty-state">No mission run yet in this browser session. Launch either Live or Sandbox Dry-Run mission above.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: INTERFACES -->
+      <section class="panel" id="tab-interfaces">
+        <div class="card">
+          <div class="card-head">
+            <h3>Live Benchmark: Legacy Human Storefront vs Hamingo Agent Gateway</h3>
+            <div class="row-actions">
+              <button class="btn btn-secondary" id="btn-toggle-ui-version">Toggle Human UI Version (v1 ↔ v2 Drift)</button>
+              <button class="btn btn-secondary" id="btn-toggle-captcha">Toggle CAPTCHA (ON ↔ OFF)</button>
+              <button class="btn btn-primary" id="btn-run-benchmark">⚡ Run Side-by-Side Comparison</button>
+            </div>
+          </div>
+          <div id="benchmark-result" class="split-2">
+            <div class="subcard">
+              <h4>Legacy HTML Scraper Result</h4>
+              <div id="bench-legacy" class="empty-state">Click "Run Side-by-Side Comparison" to execute.</div>
+            </div>
+            <div class="subcard">
+              <h4>Hamingo Agent-Native Gateway Result</h4>
+              <div id="bench-agent" class="empty-state">Click "Run Side-by-Side Comparison" to execute.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="split-2">
+          <div class="card">
+            <div class="card-head">
+              <h3>Human-Only Storefront (<code>/human-web</code>)</h3>
+              <span class="badge badge-warn" id="legacy-state-badge">v1 • CAPTCHA ON</span>
+            </div>
+            <iframe id="legacy-iframe" src="/human-web" class="legacy-frame"></iframe>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <h3>Agent-Native Discovery (<code>/.well-known/agent.json</code>)</h3>
+              <button class="btn btn-ghost btn-sm" id="btn-refresh-manifest">Reload Manifest</button>
+            </div>
+            <pre class="code-box tall" id="manifest-viewer">Loading manifest...</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: IDENTITY & MANDATES & APPROVALS -->
+      <section class="panel" id="tab-identity">
+        <div class="card">
+          <div class="card-head">
+            <h3>Human-in-the-Loop Escalation &amp; Approval Inbox</h3>
+            <span class="muted">Agents pause cleanly (HTTP 202) when spend &gt; autonomous threshold or risk requires co-signature</span>
+          </div>
+          <div id="approvals-list" class="stack-list"></div>
+        </div>
+
+        <div class="split-2">
+          <div class="card">
+            <div class="card-head">
+              <h3>Cryptographic Identities (Ed25519 DIDs)</h3>
+            </div>
+            <div class="inline-form">
+              <input type="text" id="new-agent-name" placeholder="New Agent Name (e.g. TravelBot)" />
+              <button class="btn btn-primary" id="btn-create-agent">+ Register Agent Keypair</button>
+            </div>
+            <div id="identities-list" class="stack-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>Mint &amp; Sign Delegation Mandate</h3>
+            </div>
+            <div class="form-grid">
+              <label>
+                Target Agent
+                <select id="mandate-agent"></select>
+              </label>
+              <label>
+                Scopes (comma-separated)
+                <input type="text" id="mandate-scopes" value="catalog:read,order:create,payment:hold,memory:read,memory:write" />
+              </label>
+              <label>
+                Max Per Tx (USD $)
+                <input type="number" id="mandate-max-tx" value="50" min="0" />
+              </label>
+              <label>
+                Escalate Above (USD $)
+                <input type="number" id="mandate-escalate" value="25" min="0" />
+              </label>
+              <label>
+                Allowed Merchants (comma or *)
+                <input type="text" id="mandate-merchants" value="dev-books,hamingo-compute,acme-cloud" />
+              </label>
+              <label>
+                TTL (seconds)
+                <input type="number" id="mandate-ttl" value="86400" min="10" />
+              </label>
+            </div>
+            <button class="btn btn-primary" id="btn-issue-mandate">Sign &amp; Issue Ed25519 Mandate</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Active &amp; Revoked Delegation Mandates</h3>
+          </div>
+          <div id="mandates-list" class="stack-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: PAYMENTS & AUDIT -->
+      <section class="panel" id="tab-payments">
+        <div class="split-2">
+          <div class="card">
+            <div class="card-head">
+              <h3>Principal Treasury &amp; Spend Envelopes</h3>
+            </div>
+            <div class="inline-form">
+              <input type="number" id="topup-dollars" value="100" min="1" />
+              <button class="btn btn-primary" id="btn-topup-custom">Deposit USD</button>
+            </div>
+            <div id="wallet-summary"></div>
+            <h4>Mandate Spend Envelopes</h4>
+            <div id="envelopes-list" class="stack-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>2-Phase Escrow Intents &amp; Signed Receipts</h3>
+            </div>
+            <div id="intents-list" class="stack-list"></div>
+          </div>
+        </div>
+
+        <div class="split-2">
+          <div class="card">
+            <div class="card-head">
+              <h3>Double-Entry SQLite Ledger</h3>
+            </div>
+            <div id="ledger-list" class="table-wrap"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>Tamper-Evident SHA-256 Audit Chain</h3>
+              <button class="btn btn-secondary btn-sm" id="btn-verify-chain">Verify Full Chain</button>
+            </div>
+            <div id="audit-chain-banner" class="banner-ok"></div>
+            <div id="audit-events-list" class="stack-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: MEMORY & SECRETS -->
+      <section class="panel" id="tab-memory">
+        <div class="split-2">
+          <div class="card">
+            <div class="card-head">
+              <h3>Write Provenance-Signed Agent Memory</h3>
+            </div>
+            <div class="form-grid">
+              <label>
+                Namespace
+                <input type="text" id="mem-namespace" value="procurement" />
+              </label>
+              <label>
+                Kind
+                <select id="mem-kind">
+                  <option value="preference">preference</option>
+                  <option value="episodic">episodic</option>
+                  <option value="semantic">semantic</option>
+                  <option value="working">working</option>
+                </select>
+              </label>
+              <label>
+                Key
+                <input type="text" id="mem-key" value="shipping_preference" />
+              </label>
+              <label>
+                TTL (seconds, optional)
+                <input type="number" id="mem-ttl" placeholder="e.g. 3600" />
+              </label>
+            </div>
+            <label class="full-label">
+              Summary
+              <input type="text" id="mem-summary" value="Always prefer digital delivery and instant cryptographic receipts" />
+            </label>
+            <label class="full-label">
+              Value (JSON)
+              <textarea id="mem-value" rows="3">{"delivery":"instant","receipt":"ed25519"}</textarea>
+            </label>
+            <button class="btn btn-primary" id="btn-put-memory">Sign &amp; Persist Memory</button>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>Seal Sensitive Credential (AES-256-GCM)</h3>
+              <span class="muted">Agents see opaque <code>sec_ref_...</code> handle only</span>
+            </div>
+            <div class="form-grid">
+              <label>
+                Credential Label
+                <input type="text" id="sec-label" value="AWS Billing API Key" />
+              </label>
+              <label>
+                Masked Hint
+                <input type="text" id="sec-hint" value="sk_live_••••9812" />
+              </label>
+            </div>
+            <label class="full-label">
+              Raw Secret (Encrypted at rest; never returned to agents)
+              <input type="password" id="sec-raw" value="sk_live_demo_secret_9812" />
+            </label>
+            <button class="btn btn-accent" id="btn-seal-secret">Encrypt &amp; Issue Opaque secretRef</button>
+            <div id="secrets-list" class="stack-list" style="margin-top: 12px;"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>FTS5 Scoped Memory Vault Inspector</h3>
+            <div class="inline-form">
+              <input type="text" id="mem-search-q" placeholder="Full-text search memories (e.g. escrow Visa)..." />
+              <button class="btn btn-secondary" id="btn-search-memory">Search FTS5</button>
+            </div>
+          </div>
+          <div id="memories-list" class="stack-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 6: SANDBOXES, CHAOS & TESTING -->
+      <section class="panel" id="tab-sandboxes">
+        <div class="split-2">
+          <div class="card">
+            <div class="card-head">
+              <h3>Ephemeral Shadow Sandboxes &amp; Chaos Injection</h3>
+            </div>
+            <div class="form-grid">
+              <label>
+                Sandbox Name
+                <input type="text" id="sbx-name" value="chaos-lab-01" />
+              </label>
+              <label>
+                Virtual Clock Offset (hours)
+                <input type="number" id="sbx-clock-hrs" value="0" />
+              </label>
+              <label>
+                503 Fail Rate (0.0 – 1.0)
+                <input type="number" id="sbx-fail-rate" value="0" step="0.1" min="0" max="1" />
+              </label>
+              <label>
+                Injected Latency (ms)
+                <input type="number" id="sbx-latency" value="0" min="0" max="2000" />
+              </label>
+            </div>
+            <button class="btn btn-primary" id="btn-create-sandbox">+ Spawn Cloned-State Sandbox</button>
+            <div id="sandboxes-list" class="stack-list" style="margin-top: 12px;"></div>
+            <pre class="code-box" id="sandbox-diff-output">// Select "Inspect Diff" on any sandbox to compare cloned state vs production...</pre>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>Hardened <code>node:vm</code> Code Execution Sandbox</h3>
+              <div class="row-actions">
+                <button class="btn btn-ghost btn-sm" id="btn-vm-preset-safe">Preset: Safe Plan</button>
+                <button class="btn btn-ghost btn-sm" id="btn-vm-preset-escape">Preset: Host Escape Probe</button>
+              </div>
+            </div>
+            <label class="full-label">
+              Untrusted Agent Script (Runs in isolated V8 VM; zero fs/process/network)
+              <textarea id="vm-code" rows="6">const items = input.skus || [1800, 3600];
+const total = items.reduce((a, b) => a + b, 0);
+console.log("Calculated total cents:", total);
+return { approved: total <= 6000, totalCents: total };</textarea>
+            </label>
+            <button class="btn btn-secondary" id="btn-run-vm">Execute in Isolated VM</button>
+            <pre class="code-box" id="vm-output">// VM stdout, result, and isolation telemetry appear here...</pre>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Agent Contract, Security &amp; Chaos Verification Suite (8 Scenarios)</h3>
+            <button class="btn btn-accent" id="btn-run-suite-2">⚡ Run All 8 Verification Scenarios</button>
+          </div>
+          <div id="suite-results" class="stack-list">
+            <div class="empty-state">Click "Run All 8 Verification Scenarios" to execute real cryptographic, escrow, escalation, chaos retry, memory TTL, VM isolation, and UI-drift tests against an isolated runtime.</div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

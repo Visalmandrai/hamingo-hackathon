@@ -1,0 +1,21 @@
+{
+  "name": "hamingo",
+  "version": "1.0.0",
+  "description": "Hamingo — Agent Rails: Software infrastructure built for agents (interfaces, cryptographic identity, permissions, escrow payments, scoped memory, sandboxes, and chaos testing).",
+  "type": "module",
+  "main": "src/server.mjs",
+  "bin": {
+    "hamingo": "./bin/hamingo.mjs"
+  },
+  "scripts": {
+    "start": "node src/server.mjs",
+    "mcp": "node src/mcp/server.mjs",
+    "demo": "node src/demo/autonomous-agent.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "verify": "node bin/hamingo.mjs test"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "license": "MIT"
+}
